@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Gym Manager</title>
+<meta name="claude:search" content="Gym membership manager app in Hinglish. Members join by form or QR, get WhatsApp welcome and renewal reminders, pay by UPI, owner types commands like 'paid Rahul' or 'report' to a bot, and a PIN-locked dashboard shows pending fees with call buttons. Dark green mobile design.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0a0f14;--card:#141c24;--line:#223040;--tx:#f2f5f7;--mu:#8a9bab;--g:#2ee66b;--y:#ffd23f;--r:#ff5c5c;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:480px;margin:0 auto;padding-bottom:78px}
+h1{font-size:20px;margin:0}h2{font-size:18px;margin:18px 0 8px}
+header{background:var(--g);color:#06210f;padding:16px;font-weight:800}
+header small{display:block;font-weight:600;opacity:.8}
+main{padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d141b;color:var(--tx);font-size:16px}
+button,.btn{background:var(--g);color:#06210f;border:0;border-radius:10px;padding:12px 16px;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button.full{width:100%;margin-top:14px}
+.sec{background:#1d2a36;color:var(--tx)}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;display:flex;background:#0d141b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:10px 2px;font-size:12px;font-weight:600}
+nav button.on{color:var(--g)}nav span{display:block;font-size:20px}
+.bub{background:#1d2a36;border-radius:12px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;max-width:88%}
+.me{background:#0a6b4c;margin-left:auto}
+.tag{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800;color:#111}
+.t1{background:var(--g)}.t2{background:var(--y)}.t3{background:#ff7a7a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat b{display:block;font-size:28px}.stat span{color:var(--mu);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.mu{color:var(--mu);font-size:13px}
+#qr{background:#fff;padding:12px;border-radius:12px;display:inline-block}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:16px auto}
+.pad button{background:#1d2a36;color:var(--tx);padding:16px}
+.dots{display:flex;gap:12px;justify-content:center;margin:14px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--g)}.dots i.f{background:var(--g)}
+.ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.ov .card{width:100%;max-width:400px;text-align:center}
+.ok{font-size:56px}
+#chat{min-height:260px;max-height:48vh;overflow:auto}
+.bar{display:flex;gap:8px}.bar input{flex:1}
+</style>
+</head>
+<body>
+<header><h1 id="gym"></h1><small id="sub"></small></header>
+<main id="m"></main>
+<nav id="nav"></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const GYM='Iron Pulse Fitness',PIN='1234',PLANS={Monthly:1500,Quarterly:4000,Yearly:12000},MON={Monthly:1,Quarterly:3,Yearly:12};
+const $=s=>document.querySelector(s);
+const QRIMG='data:image/png;base64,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';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const P=s=>new Date(s+'T00:00:00');
+const fmt=s=>{const d=P(s);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+const T0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const addMon=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x};
+const rs=n=>'₹'+Number(n).toLocaleString('en-IN');
+const daysLeft=m=>Math.round((P(m.exp)-T0())/864e5);
+function seed(){const t=T0(),f=(n,p,pl,dl,due)=>({id:Math.random().toString(36).slice(2),name:n,phone:p,plan:pl,start:iso(addMon(addDays(t,dl),-MON[pl])),exp:iso(addDays(t,dl)),due:due});
+return[f('Rahul Sharma','9876543210','Monthly',3,0),f('Neha Joshi','9812345670','Monthly',0,1500),f('Amit Verma','9898989898','Monthly',-2,1200),f('Pooja Singh','9700011122','Quarterly',-3,0),f('Karan Mehta','9911223344','Monthly',20,0)]}
+let M;try{M=JSON.parse(localStorage.getItem('gym2'))}catch(e){}
+if(!Array.isArray(M))M=[];
+const save=()=>{try{localStorage.setItem('gym2',JSON.stringify(M))}catch(e){}};
+let tab=location.hash==='#join'?'form':'qr',unlocked=false,pin='',log=[],welcome=null;
+const TABS=[['qr','📱','QR'],['rem','🔔','Reminders'],['bot','🤖','Gym Bot'],['dash','📊','Dashboard']];
+function nav(){$('#nav').innerHTML=TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')}
+function go(t){tab=t;render()}
+function wa(ph,txt){return 'https://wa.me/91'+ph.replace(/\D/g,'')+'?text='+encodeURIComponent(txt)}
+function renew(m,amt){const base=P(m.exp)<T0()?T0():P(m.exp);m.exp=iso(addMon(base,MON[m.plan]));m.due=0;save()}
+function find(q){q=q.trim().toLowerCase();return M.find(m=>m.name.toLowerCase()===q)||M.find(m=>m.name.toLowerCase().includes(q))}
+function render(){nav();$('#gym').textContent=GYM;$('#sub').textContent={join:'Naya member form',rem:'Auto reminders',bot:'Gym Bot',dash:'Owner dashboard'}[tab];({join,rem,bot,dash})[tab]()}
+
+function join(){
+$('#m').innerHTML=`<div class="card" style="text-align:center"><b>Naye member? Scan karke join karo</b><div style="margin:12px"><div id="qr"></div></div><div class="mu">Ye QR counter pe laga do</div></div>
+<div class="card"><label>1 · Naam</label><input id="fn" placeholder="Rahul Sharma">
+<label>2 · WhatsApp number</label><input id="fp" inputmode="numeric" maxlength="10" placeholder="98765 43210">
+<label>3 · Plan</label><select id="fpl" onchange="$('#ff').value=PLANS[this.value]">${Object.keys(PLANS).map(p=>`<option>${p}</option>`).join('')}</select>
+<label>4 · Start date</label><input id="fd" type="date" value="${iso(T0())}">
+<label>5 · Fees (abhi diye)</label><input id="ff" inputmode="numeric" value="1500">
+<button class="full" onclick="submitJoin()">Submit</button></div><div id="w"></div>`;
+try{new QRCode($('#qr'),{text:location.href.split('#')[0]+'#join',width:150,height:150})}catch(e){$('#qr').textContent='QR'}
+if(welcome)showWelcome(welcome)}
+function submitJoin(){
+const n=$('#fn').value.trim(),p=$('#fp').value.replace(/\D/g,''),pl=$('#fpl').value,d=$('#fd').value,f=+$('#ff').value||0;
+if(!n||p.length!==10||!d){alert&&0;$('#w').innerHTML='<div class="card" style="border-color:var(--r)">Naam, 10 digit number aur date bharo.</div>';return}
+const m={id:Math.random().toString(36).slice(2),name:n,phone:p,plan:pl,start:d,exp:iso(addMon(P(d),MON[pl])),due:Math.max(0,PLANS[pl]-f)};
+M.push(m);save();welcome=m.id;render()}
+function showWelcome(id){const m=M.find(x=>x.id==id);if(!m)return;
+const txt=`Welcome to ${GYM}, ${m.name.split(' ')[0]}! 💪\nAapka ${m.plan} plan shuru ho gaya hai.\n📅 Start: ${fmt(m.start)}\n⏳ Expiry: ${fmt(m.exp)}\nExpiry se pehle hum WhatsApp pe yaad dila denge 🔥`;
+$('#w').innerHTML=`<h2>🎉 Welcome message</h2><div class="card"><div class="bub">${esc(txt)}</div><a class="btn" target="_blank" href="${wa(m.phone,txt)}">WhatsApp pe bhejo</a></div>`}
+
+function remType(d){return d===3?['t1','⏳ 3 din pehle',m=>`Hi ${m.name.split(' ')[0]} 👋 aapka plan ${fmt(m.exp)} ko khatam ho raha hai. Renew karein.`]:d===0?['t2','📅 Expiry ke din',m=>`${m.name.split(' ')[0]}, aaj aapka plan khatam ho raha hai 💪`]:d===-3?['t3','🔁 3 din baad',m=>`Plan khatam ho gaya. Wapas aao, link ready hai 🙌`]:null}
+function rem(){
+const list=M.map(m=>({m,t:remType(daysLeft(m))})).filter(x=>x.t);
+$('#m').innerHTML=`<div class="mu" style="margin-bottom:10px">Aaj in members ko reminder jaana hai. Demo mein WhatsApp button se bhejo; asli auto-send ke liye WhatsApp Business API lagti hai.</div>`+
+(list.length?list.map(({m,t})=>{const msg=t[2](m);return`<div class="card"><span class="tag ${t[0]}">${t[1]}</span> <b>${esc(m.name)}</b><div class="bub">${esc(msg)}\n💳 Pay ${rs(PLANS[m.plan])}</div><a class="btn" target="_blank" href="${wa(m.phone,msg+'\nPay '+rs(PLANS[m.plan]))}">WhatsApp</a> <button class="sec" onclick="pay('${m.id}')">Payment link</button></div>`}).join(''):'<div class="card">Aaj koi reminder nahi.</div>')}
+function pay(id){const m=M.find(x=>x.id==id),amt=PLANS[m.plan];
+const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="card"><div class="mu">Paying to</div><h2 style="margin:0">${GYM}</h2><h1 style="font-size:36px;margin:10px 0">${rs(amt)}</h1><button class="full" onclick="openUpi(${amt},'${m.plan}')">📲 Pay ${rs(amt)} · UPI app kholo</button>${UPIBOX(amt)}<button class="full" id="pb">✅ Payment kar diya</button><button class="full sec" onclick="this.closest('.ov').remove()">Cancel</button></div>`;
+document.body.appendChild(o);
+$('#pb').onclick=()=>{renew(m);o.innerHTML=`<div class="card"><div class="ok">✅</div><h2>Payment Successful</h2><div class="card" style="background:#073b1d;color:var(--g)"><div class="mu">MEMBERSHIP</div><b>Renewed till ${fmt(m.exp)} ✓</b></div><button class="full" onclick="this.closest('.ov').remove();render()">Done</button></div>`}}
+
+function bot(){
+$('#m').innerHTML=`<div class="card" id="chat">${log.length?log.map(l=>`<div class="bub ${l[0]=='me'?'me':''}">${esc(l[1])}</div>`).join(''):'<div class="mu">Likho: <b>paid Rahul</b> ya <b>report</b></div>'}</div>
+<div class="bar"><input id="bi" placeholder="Message" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">➤</button></div>`;
+const c=$('#chat');c.scrollTop=c.scrollHeight}
+function stats(){const t=T0(),mo=t.getMonth(),y=t.getFullYear();
+const act=M.filter(m=>daysLeft(m)>=0),due=M.filter(m=>m.due>0||daysLeft(m)<0&&0),
+join=M.filter(m=>{const d=P(m.start);return d.getMonth()==mo&&d.getFullYear()==y}),
+today=M.filter(m=>m.start===iso(t)),rm=M.filter(m=>remType(daysLeft(m))),soon=M.filter(m=>{const d=daysLeft(m);return d>=0&&d<=7});
+return{act,due,join,today,rm,soon,amt:due.reduce((s,m)=>s+m.due,0)}}
+function send(){const v=$('#bi').value.trim();if(!v)return;log.push(['me',v]);let r;const l=v.toLowerCase();
+if(l.startsWith('paid')){const m=find(v.slice(4));if(!m)r='❌ Member nahi mila. Naam sahi likho.';else{const a=PLANS[m.plan];renew(m);r=`✅ ${m.name}: cash payment of Rs ${a} recorded.\nPlan renewed till ${fmt(m.exp)}.`}}
+else if(l==='report'){const s=stats();r=`📊 ${GYM} · live\n👥 Active members: ${s.act.length}\n🆕 Aaj join: ${s.today.length}\n🔔 Reminders gaye: ${s.rm.length}\n⏳ Expiring soon: ${s.soon.length}\n💰 Fees baaki: ${s.due.length} (${rs(s.amt)})`}
+else r='Commands:\npaid <naam> · cash payment + renew\nreport · poora hisaab';
+log.push(['bot',r]);bot()}
+
+function dash(){
+if(!unlocked){const dots=[0,1,2,3].map(i=>`<i class="${i<pin.length?'f':''}"></i>`).join('');
+$('#m').innerHTML=`<div style="text-align:center;margin-top:24px"><div style="font-size:48px">🔒</div><h2>Owner dashboard</h2><div class="mu">PIN daalo (demo PIN: 1234)</div><div class="dots">${dots}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0].map(k=>`<button onclick="key('${k}')">${k}</button>`).join('')}</div></div>`;return}
+const s=stats();
+$('#m').innerHTML=`<div class="grid"><div class="card stat"><span>Active members</span><b>${s.act.length}</b></div><div class="card stat"><span>Fees baaki</span><b style="color:var(--r)">${s.due.length}</b></div><div class="card stat"><span>Pending amount</span><b style="color:var(--y)">${rs(s.amt)}</b></div><div class="card stat"><span>Is mahine join</span><b>${s.join.length}</b></div></div>
+<h2>Fees baaki</h2><div class="card">${s.due.length?s.due.map(m=>{const d=daysLeft(m);return`<div class="row"><div><b>${esc(m.name)}</b><div class="mu">${rs(m.due)} · ${d<0?-d+' din se due':d==0?'aaj expiry':d+' din baaki'}</div></div><a class="btn" href="tel:${m.phone}">📞 Call</a></div>`}).join(''):'Sab clear ✅'}</div>
+<h2>Sab members</h2><div class="card">${M.map(m=>`<div class="row"><div><b>${esc(m.name)}</b><div class="mu">${m.plan} · expiry ${fmt(m.exp)}</div></div><span class="tag ${daysLeft(m)<0?'t3':'t1'}">${daysLeft(m)<0?'Expired':'Active'}</span></div>`).join('')}</div>
+<button class="sec full" onclick="unlocked=false;pin='';render()">Lock</button>`}
+function key(k){if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;if(pin.length===4){if(pin===PIN){unlocked=true}pin=''}dash()}
+let draft={},cur=null;
+function render(){const flow=['form','review','pay','wa'].includes(tab);$('#nav').style.display=flow?'none':'flex';if(!flow)nav();
+$('#gym').textContent=GYM;$('#sub').textContent={qr:'Counter QR',form:'Step 1 of 4 · Member form',review:'Step 2 of 4 · Details check karo',pay:'Step 3 of 4 · Payment',wa:'Step 4 of 4 · WhatsApp',rem:'Auto reminders',bot:'Gym Bot',dash:'Owner dashboard'}[tab];
+({qr,form,review,pay:payPage,wa:waPage,rem,bot,dash})[tab]();scrollTo(0,0)}
+function qr(){$('#m').innerHTML=`<div class="card" style="text-align:center"><b>Naye member? Scan karke join karo</b><div style="margin:12px"><div id="qrbox" style="background:#fff;padding:12px;border-radius:12px;display:inline-block"></div></div><div class="mu">Ye QR counter pe laga do. Scan karte hi member form khulega.</div></div><button class="sec full" onclick="draft={};go('form')">Form kholo (test)</button>`;
+try{new QRCode($('#qrbox'),{text:location.href.split('#')[0]+'#join',width:170,height:170})}catch(e){}}
+function form(){const d=draft;$('#m').innerHTML=`<div class="card"><label>1 · Naam</label><input id="fn" placeholder="Enter name" value="${esc(d.name||'')}">
+<label>2 · WhatsApp number</label><input id="fp" inputmode="numeric" maxlength="10" placeholder="Enter your phone number" value="${esc(d.phone||'')}">
+<label>3 · Plan</label><select id="fpl" onchange="$('#ff').value=PLANS[this.value]">${Object.keys(PLANS).map(p=>`<option ${d.plan==p?'selected':''}>${p}</option>`).join('')}</select>
+<label>4 · Start date</label><input id="fd" type="date" value="${d.start||iso(T0())}">
+<label>5 · Fees (abhi diye)</label><input id="ff" inputmode="numeric" placeholder="Enter fees paid" value="${d.fee||PLANS[d.plan||'Monthly']}">
+<div id="er" style="color:var(--r);margin-top:8px"></div><button class="full" onclick="toReview()">Aage badho →</button></div>`}
+function toReview(){const n=$('#fn').value.trim(),p=$('#fp').value.replace(/\D/g,''),d=$('#fd').value;
+if(!n||p.length!==10||!d){$('#er').textContent='Naam, 10 digit number aur date bharo.';return}
+draft={name:n,phone:p,plan:$('#fpl').value,start:d,fee:$('#ff').value.replace(/\D/g,'')};go('review')}
+function review(){const d=draft,pr=PLANS[d.plan],paid=+d.fee||0,due=Math.max(0,pr-paid);
+$('#m').innerHTML=`<div class="card"><h2 style="margin-top:0">Details sahi hain?</h2>${[['Naam',esc(d.name)],['WhatsApp','+91 '+d.phone],['Plan',d.plan+' · '+rs(pr)],['Start date',fmt(d.start)],['Expiry',fmt(iso(addMon(P(d.start),MON[d.plan])))],['Fees diye',rs(paid)],['Baaki',rs(due)]].map(r=>`<div class="row"><span class="mu">${r[0]}</span><b>${r[1]}</b></div>`).join('')}
+<button class="full" onclick="go('pay')">Payment ki taraf →</button><button class="sec full" onclick="go('form')">← Edit karo</button></div>`}
+function confirmJoin(mode){const d=draft,paid=+d.fee||0;const m={id:Math.random().toString(36).slice(2),name:d.name,phone:d.phone,plan:d.plan,start:d.start,exp:iso(addMon(P(d.start),MON[d.plan])),due:Math.max(0,PLANS[d.plan]-paid),mode:mode};M.push(m);save();cur=m.id;draft={};go('wa')}
+function payPage(){const d=draft,amt=+d.fee||0;
+$('#m').innerHTML=`<div class="card" style="text-align:center"><div class="mu">Paying to</div><h2 style="margin:0">${GYM}</h2><h1 style="font-size:38px;margin:10px 0">${rs(amt)}</h1><div class="mu">${esc(d.name)}</div><div style="margin-top:8px"><span class="tag t1">${d.plan} plan · ${rs(PLANS[d.plan])}</span></div></div>`+(amt>0?`<button class="full" onclick="openUpi(${amt},'${d.plan}')">📲 Pay ${rs(amt)} · UPI app kholo</button>${UPIBOX(amt)}<div class="card" style="text-align:center"><div class="mu" style="margin-bottom:8px">Ya kisi bhi UPI app se QR scan karke ${rs(amt)} bhejo</div><img src="${QRIMG}" alt="Payment QR" style="width:100%;max-width:280px;background:#fff;padding:8px;border-radius:12px"></div><button class="full" onclick="upiDone()">✅ Maine pay kar diya</button><button class="sec full" onclick="confirmJoin('Cash')">💵 Cash counter pe diya</button>`:`<button class="full" onclick="confirmJoin('Baaki')">Bina payment aage badho</button>`)+`<button class="sec full" onclick="go('review')">← Wapas</button>`}
+function openUpi(amt,plan){const l=upiLink(amt,plan);try{window.top.location.href=l}catch(e){try{window.open(l,'_blank')}catch(e2){}}}
+const UPIBOX=amt=>`<div class="card" style="border-color:var(--y)"><div class="mu">App na khule to kisi bhi UPI app mein is UPI ID par ${rs(amt)} bhejo:</div><div class="row"><b>sufiyan.001@ptaxis</b><button class="sec" onclick="try{navigator.clipboard.writeText('sufiyan.001@ptaxis');this.textContent='Copied ✓'}catch(e){}">Copy</button></div></div>`;
+function upiLink(amt,plan){return 'upi://pay?pa=sufiyan.001@ptaxis&pn='+encodeURIComponent('MOHAMMAD SUFIYAN')+'&am='+amt+'&cu=INR&tn='+encodeURIComponent(GYM+' '+plan)}
+function upiDone(){$('#m').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:56px">✅</div><h2>Payment Successful</h2><div class="mu">${rs(+draft.fee||0)} · UPI</div><button class="full" onclick="confirmJoin('UPI')">Aage badho →</button></div>`}
+function waPage(){const m=M.find(x=>x.id==cur);if(!m){go('qr');return}
+const txt=`Welcome to ${GYM}, ${m.name.split(' ')[0]}! 💪\nAapka ${m.plan} plan shuru ho gaya hai.\n📅 Start: ${fmt(m.start)}\n⏳ Expiry: ${fmt(m.exp)}\nExpiry se pehle hum WhatsApp pe yaad dila denge 🔥`;
+$('#m').innerHTML=`<div class="card"><div style="text-align:center;font-size:48px">🎉</div><h2 style="text-align:center;margin-top:0">Registration ho gaya!</h2><div class="bub">${esc(txt)}</div><a class="btn full" style="display:block;margin-top:14px" target="_blank" href="${wa(m.phone,txt)}">WhatsApp pe bhejo</a><button class="sec full" onclick="go('qr')">Done</button></div>`}
+render();
+</script>
+</body>
+</html>
